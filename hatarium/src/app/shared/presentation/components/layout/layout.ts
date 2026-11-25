@@ -37,6 +37,7 @@ export class Layout {
     { labelKey: 'sidebar.reproductive', icon: 'favorite', link: '/reproductive' },
     { labelKey: 'sidebar.myPayments', icon: 'payments', link: '/config/payments' },
     { labelKey: 'sidebar.reports', icon: 'bar_chart', link: '/reports' },
+    { labelKey: 'sidebar.iot', icon: 'monitor_heart', link: '/iot' },
     { labelKey: 'sidebar.alerts', icon: 'notifications', link: '/notifications' }
   ];
 
@@ -45,7 +46,8 @@ export class Layout {
     { labelKey: 'sidebar.vetAppointments', icon: 'event', link: '/veterinary/appointments' },
     { labelKey: 'sidebar.vetRecords', icon: 'assignment', link: '/veterinary/records' },
     { labelKey: 'sidebar.vetVaccines', icon: 'vaccines', link: '/veterinary/vaccines' },
-    { labelKey: 'sidebar.vetReports', icon: 'bar_chart', link: '/veterinary/reports' }
+    { labelKey: 'sidebar.vetReports', icon: 'bar_chart', link: '/veterinary/reports' },
+    { labelKey: 'sidebar.iot', icon: 'monitor_heart', link: '/iot' }
   ];
 
   private readonly iamStore = inject(IamStore);

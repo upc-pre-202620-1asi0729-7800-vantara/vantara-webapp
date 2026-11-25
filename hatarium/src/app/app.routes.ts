@@ -46,6 +46,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./reproductive/presentation/reproductive.routes').then(m => m.reproductiveRoutes)
       },
+      {
+        path: 'iot',
+        loadChildren: () =>
+          import('./iot/presentation/iot.routes').then(m => m.iotRoutes)
+      },
       { path: 'livestock/animals', component: AnimalList },
       { path: 'livestock/lots', component: LotList },
       { path: 'livestock/animals/add', component: AnimalAdd },
