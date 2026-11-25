@@ -1,0 +1,27 @@
+<section class="filters">
+  <input
+    type="search"
+    class="search"
+    placeholder="Buscar por arete o nombre…"
+    aria-label="Buscar por arete o nombre"
+    [value]="store.searchQuery()"
+    (input)="onSearch($event)"
+  />
+  <select class="lot" aria-label="Filtrar por lote" [value]="store.lotFilter()" (change)="onLot($event)">
+    <option value="ALL">Todos</option>
+    @for (lot of store.lots(); track lot.id) {
+      <option [value]="lot.id">{{ lot.name }}</option>
+    }
+  </select>
+  <div class="chips" role="group" aria-label="Filtrar por estado">
+    @for (chip of chips; track chip.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="store.statusFilter() === chip.value"
+        [attr.aria-pressed]="store.statusFilter() === chip.value"
+        (click)="store.statusFilter.set(chip.value)"
+      >{{ chip.label }}</button>
+    }
+  </div>
+</section>

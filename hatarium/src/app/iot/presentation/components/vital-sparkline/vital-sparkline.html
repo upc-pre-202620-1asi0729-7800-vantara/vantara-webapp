@@ -1,0 +1,30 @@
+<svg
+  class="spark"
+  [class.critical]="tone() === 'critical'"
+  [class.muted]="tone() === 'muted'"
+  [class.paused]="paused()"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height"
+  preserveAspectRatio="none"
+  role="img"
+  aria-label="Tendencia de las últimas lecturas"
+>
+  <defs>
+    <linearGradient [attr.id]="'area-' + uid()" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" class="stop-top" />
+      <stop offset="100%" class="stop-bottom" />
+    </linearGradient>
+  </defs>
+  @if (line()) {
+    <path class="area" [attr.d]="area()" [attr.fill]="'url(#area-' + uid() + ')'" />
+    <path class="line" [attr.d]="line()" vector-effect="non-scaling-stroke" />
+    <path
+      class="flow"
+      [attr.d]="line()"
+      pathLength="100"
+      vector-effect="non-scaling-stroke"
+      [style.animation-duration.s]="flowSeconds()"
+    />
+  } @else {
+    <line class="flat" x1="0" [attr.y1]="height / 2" [attr.x2]="width" [attr.y2]="height / 2" vector-effect="non-scaling-stroke" />
+  }
+</svg>

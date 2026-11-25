@@ -1,0 +1,7 @@
+<section class="bar" aria-label="Resumen de monitoreo">
+  <div class="tile total"><span class="label">Monitoreados</span><strong>{{ summary().monitored }}</strong></div>
+  <div class="tile ok"><span class="label">En rango</span><strong>{{ summary().normal }}</strong></div>
+  <div class="tile warn"><span class="label">En advertencia</span><strong>{{ summary().warning }}</strong></div>
+  <div class="tile crit"><span class="label">Críticos</span><strong>{{ summary().critical }}</strong></div>
+  <div class="tile none"><span class="label">Sin señal</span><strong>{{ summary().noSignal }}</strong></div>
+</section>

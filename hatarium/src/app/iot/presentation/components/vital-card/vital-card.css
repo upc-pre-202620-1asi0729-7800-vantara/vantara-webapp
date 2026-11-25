@@ -1,0 +1,76 @@
+:host { display: block; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 54, 34, 0.07);
+  color: #0f3622;
+  text-decoration: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover { box-shadow: 0 8px 22px rgba(15, 54, 34, 0.13); transform: translateY(-1px); }
+.card:focus-visible { outline: 3px solid #1f8a56; outline-offset: 2px; }
+.card.warning { border-color: #4d9a63; }
+.card.critical { border-color: #7b2d2d; }
+
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.who { display: flex; flex-wrap: wrap; align-items: baseline; }
+.tag { font-weight: 800; }
+.name { color: #29493a; }
+.who small { flex-basis: 100%; margin-top: 2px; color: #6a8478; font-size: 0.8rem; }
+
+/* Status is plain text with an icon: no pill, no outline. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #16a34a;
+  white-space: nowrap;
+}
+.status mat-icon { width: 16px; height: 16px; font-size: 16px; }
+.status.warning { color: #3f7d3a; }
+.status.critical { color: #7b2d2d; }
+.status.muted { color: #6a8478; }
+
+.readings { display: flex; justify-content: space-between; align-items: center; }
+.pulse { display: flex; align-items: baseline; gap: 6px; }
+.heart {
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  font-size: 30px;
+  margin-right: 6px;
+  color: #1f8a56;
+  transform-origin: center;
+}
+.critical .heart { color: #7b2d2d; }
+.no-signal .heart { color: #b3c2b9; }
+.heart.beating { animation: heartbeat 1s ease-in-out infinite; }
+
+/* Lub-dub: two quick beats followed by a rest, scaled to the pulse. */
+@keyframes heartbeat {
+  0%   { transform: scale(1); }
+  14%  { transform: scale(1.28); }
+  28%  { transform: scale(1); }
+  42%  { transform: scale(1.18); }
+  70%  { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+.bpm { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.value { font-size: 1.5rem; font-weight: 800; }
+.unit { font-size: 0.85rem; color: #6a8478; }
+.none { color: #9fb2a7; }
+.temp { display: flex; align-items: baseline; gap: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .heart.beating { animation: none; }
+}

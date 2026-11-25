@@ -1,0 +1,48 @@
+:host { display: block; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 54, 34, 0.07);
+}
+
+.search {
+  flex: 1 1 260px;
+  min-width: 200px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #eaf4ee;
+  font: inherit;
+  color: #0f3622;
+}
+.search::placeholder { color: #7b9488; }
+.search:focus-visible, .lot:focus-visible { outline: 3px solid #1f8a56; outline-offset: 1px; }
+
+.lot {
+  padding: 11px 14px;
+  border: 1px solid #d6e3db;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: #0f3622;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #eaf4ee;
+  font: inherit;
+  color: #29493a;
+  cursor: pointer;
+}
+.chip:hover { background: #dcebe2; }
+.chip:focus-visible { outline: 3px solid #1f8a56; outline-offset: 1px; }
+.chip.active { background: #0f3622; color: #fff; font-weight: 700; }

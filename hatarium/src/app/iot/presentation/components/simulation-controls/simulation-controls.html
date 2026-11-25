@@ -1,0 +1,20 @@
+<div class="controls">
+  <div class="speeds" role="group" aria-label="Velocidad de la simulación">
+    @for (option of speeds; track option) {
+      <button
+        type="button"
+        class="speed"
+        [class.active]="speed() === option"
+        [attr.aria-pressed]="speed() === option"
+        (click)="speedChange.emit(option)"
+      >{{ option }}x</button>
+    }
+  </div>
+  <button type="button" class="primary" (click)="pauseToggle.emit()">
+    {{ paused() ? 'Reanudar' : 'Pausar' }}
+  </button>
+  <button type="button" class="secondary" (click)="simulateAnomaly.emit()">
+    <mat-icon>bolt</mat-icon>Simular anomalía
+  </button>
+  <button type="button" class="secondary" (click)="reportMode.emit()">Modo reporte</button>
+</div>

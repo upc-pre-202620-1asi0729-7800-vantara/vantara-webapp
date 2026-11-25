@@ -1,0 +1,48 @@
+<a
+  class="card"
+  [class.warning]="vital().status === 'WARNING'"
+  [class.critical]="vital().status === 'CRITICAL'"
+  [class.no-signal]="!hasSignal()"
+  [routerLink]="['/iot', vital().animalId]"
+  [attr.aria-label]="'Ver detalle de #' + vital().earTag + ' ' + vital().name + ': ' + statusLabel()"
+>
+  <header>
+    <div class="who">
+      <strong class="tag">#{{ vital().earTag }}</strong><span class="name"> · {{ vital().name }}</span>
+      <small>{{ vital().lotName }} · {{ vital().breed }}</small>
+    </div>
+    <span class="status" [class.warning]="vital().status === 'WARNING'" [class.critical]="vital().status === 'CRITICAL'" [class.muted]="!hasSignal()">
+      <mat-icon>{{ statusIcon() }}</mat-icon>{{ statusLabel() }}
+    </span>
+  </header>
+
+  <div class="readings">
+    <div class="pulse">
+      <mat-icon
+        class="heart"
+        [class.beating]="hasSignal() && !paused()"
+        [style.animation-duration.s]="beatSeconds()"
+      >favorite</mat-icon>
+      @if (hasSignal()) {
+        <span class="bpm">{{ bpm() }}</span><span class="unit">lpm</span>
+      } @else {
+        <span class="bpm none">—</span><span class="unit">sin datos</span>
+      }
+    </div>
+    <div class="temp">
+      @if (hasSignal()) {
+        <span class="value">{{ vital().latest!.temperature.toFixed(1) }}</span><span class="unit">°C</span>
+      } @else {
+        <span class="value none">—</span><span class="unit">°C</span>
+      }
+    </div>
+  </div>
+
+  <app-vital-sparkline
+    [values]="vital().heartRateSeries"
+    [tone]="tone()"
+    [bpm]="bpm()"
+    [paused]="paused()"
+    [uid]="vital().animalId"
+  />
+</a>
