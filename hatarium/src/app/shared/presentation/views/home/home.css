@@ -754,3 +754,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   IoT: banner crítico y tarjeta de monitoreo
+   ========================================= */
+.iot-banner {
+  display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 16px;
+  background: #6e2727; color: #fbeaea; box-shadow: 0 4px 14px rgba(110, 39, 39, 0.2);
+}
+.iot-banner-text { display: flex; flex-direction: column; flex: 1; }
+.iot-banner-text span { opacity: 0.85; font-size: 0.9rem; }
+.iot-banner-link { color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; }
+
+.iot-card { border-radius: 16px; }
+.iot-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.iot-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; }
+.iot-kpi strong { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.iot-kpi.ok { background: #d8eee1; color: #0f3622; }
+.iot-kpi.warn { background: #bfe0c3; color: #0f3622; }
+.iot-kpi.crit { background: #6e2727; color: #fbeaea; }
+
+.iot-attention { display: flex; flex-direction: column; }
+.iot-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #edf3ef;
+  color: #0f3622; text-decoration: none;
+}
+.iot-row mat-icon { width: 20px; height: 20px; font-size: 20px; color: #3f7d3a; }
+.iot-row mat-icon.crit, .iot-row small.crit { color: #7b2d2d; }
+.iot-row span { margin-left: auto; color: #5a7568; font-size: 0.9rem; }
+.iot-row small { font-weight: 700; color: #3f7d3a; min-width: 84px; text-align: right; }

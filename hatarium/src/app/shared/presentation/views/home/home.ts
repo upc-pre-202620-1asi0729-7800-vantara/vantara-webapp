@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { environment } from '../../../../../environments/environment';
 import { SessionProfile } from '../../../application/session-profile';
+import { IotStore } from '../../../../iot/application/iot.store';
 
 interface Counts {
   animals: number;
@@ -73,6 +74,8 @@ interface FeaturedAnimal {
 export class Home implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionProfile);
+  /** Live IoT figures shared with the /iot screens. */
+  protected readonly iot = inject(IotStore);
 
   readonly userName = this.session.fullName;
   readonly greetingKey = signal(this.greetingFor(new Date().getHours()));
@@ -89,6 +92,7 @@ export class Home implements OnInit {
   readonly feedingStats = signal<{ totalDaily: number; activePlans: number }>({ totalDaily: 0, activePlans: 0 });
 
   ngOnInit(): void {
+    this.iot.start();
     this.load();
   }
 

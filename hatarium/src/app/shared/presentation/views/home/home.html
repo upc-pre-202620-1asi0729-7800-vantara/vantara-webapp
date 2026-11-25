@@ -26,6 +26,18 @@
     </section>
   }
 
+  <!-- Banner IoT: se alimenta de las anomalías críticas del monitoreo -->
+  @if (iot.critical().length > 0) {
+    <section class="iot-banner" role="alert">
+      <mat-icon>warning</mat-icon>
+      <div class="iot-banner-text">
+        <strong>{{ iot.critical().length }} {{ iot.critical().length === 1 ? 'animal en estado crítico' : 'animales en estado crítico' }} en el monitoreo IoT</strong>
+        <span>{{ iot.critical()[0].name }} (#{{ iot.critical()[0].earTag }}) requiere atención inmediata.</span>
+      </div>
+      <a mat-button class="iot-banner-link" routerLink="/iot">Ver monitoreo</a>
+    </section>
+  }
+
   <!-- 3. Tarjetas KPI Métricas Clave -->
   <section class="kpi-grid">
     <!-- Total Ganado -->
@@ -88,6 +100,40 @@
         <div class="kpi-value alert-text">{{ counts().alerts }}</div>
         <div class="kpi-subtext alert-subtext">{{ 'home.kpi.requiresAttention' | translate }}</div>
         <div class="kpi-footer-note">{{ 'home.kpi.followUp' | translate: { count: attentionCount() } }}</div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- 3b. Monitoreo IoT: KPI y animales que requieren atención -->
+  <section class="iot-section">
+    <mat-card class="iot-card">
+      <mat-card-content>
+        <div class="section-card-header">
+          <h2>Monitoreo IoT</h2>
+          <mat-icon class="header-icon">monitor_heart</mat-icon>
+        </div>
+        <div class="iot-kpis">
+          <div class="iot-kpi ok"><strong>{{ iot.summary().normal }}</strong><span>En rango</span></div>
+          <div class="iot-kpi warn"><strong>{{ iot.summary().warning }}</strong><span>En advertencia</span></div>
+          <div class="iot-kpi crit"><strong>{{ iot.summary().critical }}</strong><span>Críticos</span></div>
+        </div>
+        <div class="iot-attention">
+          @for (vital of iot.attention().slice(0, 4); track vital.animalId) {
+            <a class="iot-row" [routerLink]="['/iot', vital.animalId]">
+              <mat-icon [class.crit]="vital.status === 'CRITICAL'">{{ vital.status === 'CRITICAL' ? 'warning' : 'error_outline' }}</mat-icon>
+              <strong>#{{ vital.earTag }} · {{ vital.name }}</strong>
+              <span>{{ vital.latest?.heartRate }} lpm · {{ vital.latest?.temperature?.toFixed(1) }} °C</span>
+              <small [class.crit]="vital.status === 'CRITICAL'">{{ vital.status === 'CRITICAL' ? 'Crítico' : 'Advertencia' }}</small>
+            </a>
+          } @empty {
+            <p class="empty-activity">
+              {{ iot.monitored().length === 0 ? 'Sin datos de telemetría todavía.' : 'Todos los animales monitoreados están en rango.' }}
+            </p>
+          }
+        </div>
+        <div class="card-footer-action">
+          <a routerLink="/iot" class="action-link">Ver monitoreo en vivo <mat-icon>arrow_forward</mat-icon></a>
+        </div>
       </mat-card-content>
     </mat-card>
   </section>
