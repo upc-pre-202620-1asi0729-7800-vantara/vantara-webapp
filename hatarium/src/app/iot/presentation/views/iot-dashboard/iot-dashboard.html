@@ -1,0 +1,47 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>Monitoreo IoT</h1>
+      <p>Signos vitales en vivo de tu ganado. Reloj simulado: {{ clock() }}</p>
+    </div>
+    <app-simulation-controls
+      [speed]="store.speed()"
+      [paused]="store.paused()"
+      (speedChange)="store.setSpeed($event)"
+      (pauseToggle)="store.togglePaused()"
+      (simulateAnomaly)="store.simulateAnomaly()"
+      (reportMode)="openReport()"
+    />
+  </header>
+
+  @if (store.lastSimulated(); as simulated) {
+    <p class="notice" role="status"><mat-icon>bolt</mat-icon>Anomalía simulada en {{ simulated }}.</p>
+  }
+
+  <app-iot-summary-bar [summary]="store.summary()" />
+  <app-iot-filters />
+
+  @if (store.monitored().length === 0) {
+    <section class="empty">
+      <mat-icon>sensors_off</mat-icon>
+      <strong>Sin datos de telemetría</strong>
+      <p>Ningún animal tiene un dispositivo vinculado todavía.</p>
+    </section>
+  } @else if (store.filtered().length === 0) {
+    <section class="empty">
+      <mat-icon>search_off</mat-icon>
+      <strong>Sin resultados</strong>
+      <p>Ningún animal coincide con los filtros.</p>
+    </section>
+  } @else {
+    <section class="grid" aria-label="Animales monitoreados">
+      @for (vital of store.filtered(); track vital.animalId) {
+        <app-vital-card [vital]="vital" [paused]="store.paused()" />
+      }
+    </section>
+  }
+
+  @if (store.withoutDevice().length > 0 && store.monitored().length > 0) {
+    <p class="footnote">{{ store.withoutDevice().length }} animales sin dispositivo vinculado (sin datos).</p>
+  }
+</div>

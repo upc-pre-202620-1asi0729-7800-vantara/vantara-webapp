@@ -1,0 +1,71 @@
+<div class="page">
+  <a class="back" routerLink="/iot">← Monitoreo IoT</a>
+
+  @if (vital(); as v) {
+    <header class="head">
+      <div>
+        <h1>#{{ v.earTag }} · {{ v.name }}</h1>
+        <p>{{ v.lotName }} · {{ v.breed }}</p>
+      </div>
+      <span class="status" [class.warning]="v.status === 'WARNING'" [class.critical]="v.status === 'CRITICAL'" [class.muted]="v.status === 'NO_SIGNAL' || v.status === 'NO_DEVICE'">
+        <mat-icon>{{ statusIcon() }}</mat-icon>{{ statusLabel() }}
+      </span>
+    </header>
+
+    <section class="panel device">
+      <h2>Dispositivo</h2>
+      <app-device-status-badge [device]="v.device" />
+      @if (v.device) {
+        <p class="meta">Serie {{ v.device.serial }}
+          @if (v.latest) { · Última lectura {{ v.latest.recordedAt | date: 'HH:mm:ss' }} }
+        </p>
+      }
+    </section>
+
+    @if (!v.device || !v.latest) {
+      <section class="panel empty">
+        <strong>Sin datos de telemetría</strong>
+        <p>{{ v.device ? 'No hay lecturas recientes de este animal.' : 'Este animal no tiene un dispositivo vinculado.' }}</p>
+      </section>
+    } @else {
+      <div class="charts">
+        <section class="panel">
+          <h2>Pulso <span>{{ v.latest.heartRate }} lpm · rango {{ v.thresholds.heartRate.min }}–{{ v.thresholds.heartRate.max }}</span></h2>
+          @if (heartChart(); as c) {
+            <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" role="img" aria-label="Pulso en el tiempo">
+              <rect class="band" x="0" [attr.y]="c.bandTop" [attr.width]="width" [attr.height]="c.bandHeight" />
+              <path class="line" [attr.d]="c.line" vector-effect="non-scaling-stroke" />
+            </svg>
+          }
+          <small>La franja verde es el rango normal.</small>
+        </section>
+        <section class="panel">
+          <h2>Temperatura <span>{{ v.latest.temperature.toFixed(1) }} °C · rango {{ v.thresholds.temperature.min }}–{{ v.thresholds.temperature.max }}</span></h2>
+          @if (temperatureChart(); as c) {
+            <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" preserveAspectRatio="none" role="img" aria-label="Temperatura en el tiempo">
+              <rect class="band" x="0" [attr.y]="c.bandTop" [attr.width]="width" [attr.height]="c.bandHeight" />
+              <path class="line" [attr.d]="c.line" vector-effect="non-scaling-stroke" />
+            </svg>
+          }
+          <small>La franja verde es el rango normal.</small>
+        </section>
+      </div>
+    }
+
+    <section class="panel">
+      <h2>Eventos recientes</h2>
+      @for (event of events(); track event.id) {
+        <div class="event" [class.critical]="event.severity === 'CRITICAL'">
+          <mat-icon>{{ event.severity === 'CRITICAL' ? 'warning' : 'error_outline' }}</mat-icon>
+          <strong>{{ labels[event.type] }}</strong>
+          <span>{{ event.value }}</span>
+          <small>{{ event.severity === 'CRITICAL' ? 'Crítico' : 'Advertencia' }} · {{ event.detectedAt | date: 'dd/MM HH:mm' }}</small>
+        </div>
+      } @empty {
+        <p class="meta">Sin eventos: todas las lecturas estuvieron en rango.</p>
+      }
+    </section>
+  } @else {
+    <section class="panel empty"><strong>Animal no encontrado</strong><p>Vuelve al monitoreo y elige otro animal.</p></section>
+  }
+</div>

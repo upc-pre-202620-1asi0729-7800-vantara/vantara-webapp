@@ -1,0 +1,70 @@
+<div class="page">
+  <a class="back no-print" routerLink="/iot">← Monitoreo IoT</a>
+  <h1>Reporte IoT</h1>
+  <p class="sub">Resumen por animal · {{ periodLabel() }} · {{ totalAnomalies() }} anomalías en total</p>
+
+  <div class="toolbar no-print">
+    <div class="periods" role="group" aria-label="Periodo del reporte">
+      @for (option of periods; track option.value) {
+        <button
+          type="button"
+          [class.active]="period() === option.value"
+          [attr.aria-pressed]="period() === option.value"
+          (click)="period.set(option.value)"
+        >{{ option.label }}</button>
+      }
+    </div>
+    <button type="button" class="secondary" (click)="print()">Imprimir / PDF</button>
+    <button type="button" class="primary" (click)="exportCsv()">Exportar CSV</button>
+  </div>
+
+  @if (rows().length === 0) {
+    <section class="empty">
+      <strong>Sin datos de telemetría</strong>
+      <p>No hay animales con dispositivo ni lecturas recientes.</p>
+    </section>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" class="left">Animal</th>
+            <th rowspan="2" class="left">Lote</th>
+            <th colspan="3" class="group">Pulso (lpm)</th>
+            <th colspan="3" class="group">Temperatura (°C)</th>
+            <th rowspan="2" class="right">Anomalías</th>
+          </tr>
+          <tr class="sub-head">
+            <th>Prom</th><th>Máx</th><th>Mín</th>
+            <th>Prom</th><th>Máx</th><th>Mín</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.animalId) {
+            <tr>
+              <td class="left"><strong>#{{ row.earTag }}</strong> <span class="name">{{ row.name }}</span></td>
+              <td class="left">{{ row.lotName }}</td>
+              @if (row.heartRate; as hr) {
+                <td>{{ hr.avg.toFixed(0) }}</td><td>{{ hr.max.toFixed(0) }}</td><td>{{ hr.min.toFixed(0) }}</td>
+              } @else {
+                <td colspan="3" class="none">Sin datos</td>
+              }
+              @if (row.temperature; as temp) {
+                <td>{{ temp.avg.toFixed(1) }}</td><td>{{ temp.max.toFixed(1) }}</td><td>{{ temp.min.toFixed(1) }}</td>
+              } @else {
+                <td colspan="3" class="none">Sin datos</td>
+              }
+              <td class="right">
+                @if (row.anomalies > 0) {
+                  <span class="pill">{{ row.anomalies }}</span>
+                } @else {
+                  <span class="zero">0</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
