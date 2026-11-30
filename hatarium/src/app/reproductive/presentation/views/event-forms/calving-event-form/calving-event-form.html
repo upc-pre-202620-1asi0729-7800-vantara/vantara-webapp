@@ -89,13 +89,6 @@
             <p>{{ 'calf.withoutCalf' | translate }}</p>
           }
         </section>
-        <section class="form-section">
-          <h3>Información adicional</h3>
-          <mat-form-field appearance="outline">
-            <mat-label>Observaciones</mat-label>
-            <textarea matInput rows="3" disabled></textarea>
-          </mat-form-field>
-        </section>
         <div class="actions">
           @if (saveError()) {
             <p role="alert">{{ saveError() }}</p>
