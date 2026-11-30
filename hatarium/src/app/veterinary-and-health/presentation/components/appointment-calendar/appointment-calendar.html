@@ -73,6 +73,9 @@
       <button class="pill-filter accent" [class.active]="originFilter() === 'TECHNICAL_VISIT'" (click)="setOriginFilter('TECHNICAL_VISIT')">
         {{ 'CALENDAR.FILTER_TECHNICAL' | translate }}
       </button>
+      <button class="pill-filter" [class.active]="originFilter() === 'IOT'" (click)="setOriginFilter('IOT')">
+        {{ 'CALENDAR.BADGE_IOT' | translate }}
+      </button>
     </div>
   </div>
 
@@ -94,7 +97,9 @@
           <div class="animal-info-col">
             <div class="title-line">
               <strong>#{{ anim?.earTag || '—' }} · {{ anim?.name || ('COMMON.NONE' | translate) }}</strong>
-              @if (apt.origin === 'TECHNICAL_VISIT') {
+              @if (apt.origin === 'IOT') {
+                <span class="origin-badge iot">{{ 'CALENDAR.BADGE_IOT' | translate }}</span>
+              } @else if (apt.origin === 'TECHNICAL_VISIT') {
                 <span class="origin-badge accent">{{ 'CALENDAR.BADGE_TECHNICAL' | translate }}</span>
               } @else {
                 <span class="origin-badge blue">{{ 'CALENDAR.BADGE_RANCHER' | translate }}</span>

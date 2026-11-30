@@ -218,6 +218,7 @@
     "FILTER_ALL": "Todas",
     "FILTER_RANCHER": "🐮 Solicitadas por Ganadero",
     "FILTER_TECHNICAL": "🩺 Visitas Técnicas (Vet)",
+    "BADGE_IOT": "Atención automática IoT",
     "BADGE_TECHNICAL": "🩺 Visita Técnica",
     "BADGE_RANCHER": "🐮 Solicitud Ganadero",
     "STATUS_SCHEDULED": "● Programada",

@@ -26,7 +26,7 @@ import {
 
 type AppointmentTab = 'proximas' | 'historial';
 
-type OriginFilter = 'ALL' | 'RANCHER_REQUEST' | 'TECHNICAL_VISIT';
+type OriginFilter = 'ALL' | 'RANCHER_REQUEST' | 'TECHNICAL_VISIT' | 'IOT';
 
 @Component({
   selector: 'app-appointment-calendar',
@@ -88,11 +88,12 @@ export class AppointmentCalendarComponent implements OnInit {
     return this.store.appointments()
       .filter(appointment => {
 
-        const matchesTab = showHistory
-          ? appointment.status !== 'scheduled' ||
-          new Date(appointment.scheduledAt).getTime() < Date.now()
-          : appointment.status === 'scheduled' &&
-          new Date(appointment.scheduledAt).getTime() >= Date.now();
+        const scheduledTime = new Date(appointment.scheduledAt).getTime();
+        if (appointment.origin !== 'IOT' && Number.isNaN(scheduledTime)) return false;
+
+        const isUpcoming = appointment.status === 'scheduled' &&
+          (appointment.origin === 'IOT' || scheduledTime >= Date.now());
+        const matchesTab = showHistory ? !isUpcoming : isUpcoming;
 
         const matchesSearch = !term
           || appointment.reason.toLowerCase().includes(term)

@@ -52,7 +52,7 @@ export class RancherAppointmentsComponent implements OnInit {
     return this.rancherAppointments().filter(
       appointment =>
         appointment.status === 'scheduled' &&
-        new Date(appointment.scheduledAt).getTime() >= now,
+        (appointment.origin === 'IOT' || new Date(appointment.scheduledAt).getTime() >= now),
     );
   });
 

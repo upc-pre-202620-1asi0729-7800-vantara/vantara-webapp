@@ -60,9 +60,9 @@
                   <span class="month">{{ appointment.scheduledAt | date:'MMM yyyy' }}</span>
                 </div>
                 <div class="appointment-info">
-                  <span class="origin-pill" [ngClass]="appointment.origin === 'TECHNICAL_VISIT' ? 'tech' : 'own'">
-                    <mat-icon>{{ appointment.origin === 'TECHNICAL_VISIT' ? 'medical_services' : 'send' }}</mat-icon>
-                    {{ (appointment.origin === 'TECHNICAL_VISIT' ? 'RANCHER_APPOINTMENTS.ORIGIN_TECHNICAL' : 'RANCHER_APPOINTMENTS.ORIGIN_REQUEST') | translate }}
+                  <span class="origin-pill" [ngClass]="appointment.origin === 'IOT' ? 'iot' : appointment.origin === 'TECHNICAL_VISIT' ? 'tech' : 'own'">
+                    <mat-icon>{{ appointment.origin === 'IOT' ? 'sensors' : appointment.origin === 'TECHNICAL_VISIT' ? 'medical_services' : 'send' }}</mat-icon>
+                    {{ (appointment.origin === 'IOT' ? 'CALENDAR.BADGE_IOT' : appointment.origin === 'TECHNICAL_VISIT' ? 'RANCHER_APPOINTMENTS.ORIGIN_TECHNICAL' : 'RANCHER_APPOINTMENTS.ORIGIN_REQUEST') | translate }}
                   </span>
                   <strong>{{ animalLabel(appointmentAnimalMap()[appointment.id]) }}</strong>
                   <p>{{ appointment.reason }}</p>

@@ -21,6 +21,7 @@
               {{ statusKey(appointment.status) | translate }}
             </span>
           </div>
+          @if (appointment.origin === 'IOT') { <span class="status">{{ 'CALENDAR.BADGE_IOT' | translate }}</span> }
           <div class="appointment-meta">
             <span><mat-icon aria-hidden="true">schedule</mat-icon><time [attr.datetime]="appointment.scheduledAt">{{ formatDate(appointment.scheduledAt) }}</time></span>
             <span><mat-icon aria-hidden="true">medical_services</mat-icon>{{ appointment.veterinarianName || ('animalAppointments.noVeterinarian' | translate) }}</span>

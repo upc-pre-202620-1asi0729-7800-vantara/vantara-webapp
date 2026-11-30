@@ -62,7 +62,7 @@
                 </div>
                 <div class="mini-info">
                   <strong>{{ appointment.reason }}</strong>
-                  <small>{{ appointment.scheduledAt | date:'HH:mm' }} · {{ appointment.origin === 'TECHNICAL_VISIT' ? ('CALENDAR.BADGE_TECHNICAL' | translate) : ('CALENDAR.BADGE_RANCHER' | translate) }}</small>
+                  <small>{{ appointment.scheduledAt | date:'HH:mm' }} · {{ appointment.origin === 'IOT' ? ('CALENDAR.BADGE_IOT' | translate) : appointment.origin === 'TECHNICAL_VISIT' ? ('CALENDAR.BADGE_TECHNICAL' | translate) : ('CALENDAR.BADGE_RANCHER' | translate) }}</small>
                 </div>
                 <button class="btn-link-action" (click)="goToDetail(appointment.id)">{{ 'CALENDAR.VIEW_APPOINTMENT' | translate }}</button>
               </div>

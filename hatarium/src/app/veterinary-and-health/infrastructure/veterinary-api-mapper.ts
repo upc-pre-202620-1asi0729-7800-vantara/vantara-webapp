@@ -23,7 +23,9 @@ export class VeterinaryApiMapper {
     entity.veterinarianId = VeterinaryApiMapper.toIdText(resource.veterinarianId);
     entity.requestedBy = VeterinaryApiMapper.toIdText(resource.requestedBy);
     entity.origin = resource.origin ?? 'RANCHER_REQUEST';
-    entity.scheduledAt = resource.scheduledAt;
+    // IoT detection timestamps are UTC; the backend serializes LocalDateTime without an offset.
+    entity.scheduledAt = entity.origin === 'IOT' && !/(?:Z|[+-]\d{2}:\d{2})$/i.test(resource.scheduledAt)
+      ? `${resource.scheduledAt}Z` : resource.scheduledAt;
     entity.reason = resource.reason;
     entity.status = resource.status;
     entity.cancellationReason = resource.cancellationReason || '';

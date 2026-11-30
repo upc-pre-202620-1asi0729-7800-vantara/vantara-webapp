@@ -230,6 +230,7 @@ export class AppointmentDetailComponent implements OnInit {
   }
 
   public originKey(origin: string): string {
+    if (origin === 'IOT') return 'CALENDAR.BADGE_IOT';
     return origin === 'TECHNICAL_VISIT'
       ? 'DETAIL.ORIGIN_TECHNICAL'
       : 'DETAIL.ORIGIN_RANCHER';

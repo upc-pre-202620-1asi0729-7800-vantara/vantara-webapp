@@ -39,6 +39,7 @@
 .animal-avatar { font-size: 2rem; }
 
 .origin-badge { padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.72rem; font-weight: 700; margin-left: 0.5rem; }
+.origin-badge.iot { background: #e5efff; color: #214e91; }
 .origin-badge.blue { background: #e5f9f3; color: #15614a; }
 .origin-badge.accent { background: #e4f4e8; color: #219a75; }
 

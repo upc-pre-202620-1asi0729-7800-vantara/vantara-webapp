@@ -1,4 +1,4 @@
-export type AppointmentOrigin = 'RANCHER_REQUEST' | 'TECHNICAL_VISIT';
+export type AppointmentOrigin = 'RANCHER_REQUEST' | 'TECHNICAL_VISIT' | 'IOT';
 
 export class Appointment {
   /** Identificador único de la cita. */

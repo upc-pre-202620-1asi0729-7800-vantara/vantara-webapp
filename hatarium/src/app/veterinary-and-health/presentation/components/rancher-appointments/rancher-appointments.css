@@ -24,6 +24,7 @@
 .appointment-info { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; }
 .origin-pill { display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; padding: 0.15rem 0.55rem; border-radius: 10px; font-size: 0.68rem; font-weight: 700; }
 .origin-pill mat-icon { width: 14px; height: 14px; font-size: 14px; }
+.origin-pill.iot { background: #e5efff; color: #214e91; }
 .origin-pill.own { background: #eef2f0; color: #456257; }
 .origin-pill.tech { background: #e0f2fe; color: #0284c7; }
 .appointment-info strong { font-size: 0.9rem; color: #1e293b; }

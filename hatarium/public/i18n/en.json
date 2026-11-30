@@ -218,6 +218,7 @@
     "FILTER_ALL": "All",
     "FILTER_RANCHER": "🐮 Requested by Rancher",
     "FILTER_TECHNICAL": "🩺 Technical Visits (Vet)",
+    "BADGE_IOT": "Automatic IoT care",
     "BADGE_TECHNICAL": "🩺 Technical Visit",
     "BADGE_RANCHER": "🐮 Rancher Request",
     "STATUS_SCHEDULED": "● Scheduled",
