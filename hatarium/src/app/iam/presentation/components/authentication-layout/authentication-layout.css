@@ -73,13 +73,13 @@ footer a {
   }
 
   .hero-panel {
-  min-width: 0;
-  background-color: #0d4b34;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
+    display: none;
+  }
 
+  .form-panel {
+    min-height: 100dvh;
+  }
+}
 @media (max-width: 540px) {
   .form-panel {
     padding: 26px 22px 22px;

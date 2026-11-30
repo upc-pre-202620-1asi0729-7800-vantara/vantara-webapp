@@ -18,7 +18,7 @@ export class NotificationItem {
 
   get isIotAlert(): boolean {
     if (this.notification.type !== 'HEALTH_ALERT') return false;
-    const source = ${this.notification.title} .toLowerCase();
+    const source = (this.notification.title + ' ' + this.notification.description).toLowerCase();
     return source.includes('iot') || source.includes('collar');
   }
 
