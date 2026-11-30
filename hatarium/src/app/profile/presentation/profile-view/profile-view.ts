@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 
 import { ProfileForm } from '../profile-form/profile-form';
-import { Preferences } from '../preferences/preferences';
 
 import { ProfileStore } from '../../application/profile-store';
 import { ProfileService } from '../../application/profile-service';
@@ -15,7 +14,6 @@ import { IamStore } from '../../../iam/application/iam.store';
   selector: 'app-profile-view',
   imports: [
     ProfileForm,
-    Preferences,
     TranslatePipe
   ],
   templateUrl: './profile-view.html',
