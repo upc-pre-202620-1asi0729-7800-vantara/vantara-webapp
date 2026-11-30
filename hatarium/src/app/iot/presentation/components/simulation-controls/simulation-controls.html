@@ -2,8 +2,20 @@
   <button type="button" class="primary" (click)="pauseToggle.emit()">
     {{ paused() ? 'Reanudar' : 'Pausar' }}
   </button>
-  <button type="button" class="secondary" (click)="simulateAnomaly.emit()">
-    <mat-icon>bolt</mat-icon>Simular anomalía
+  <label class="animal-select">
+    <span>Animal para simular</span>
+    <select [value]="selectedId()" [disabled]="loading() || animals().length === 0" (change)="selectAnimal($event)">
+      <option value="">Selecciona un animal</option>
+      @for (animal of animals(); track animal.animalId) {
+        <option [value]="animal.animalId">#{{ animal.earTag }} · {{ animal.name }} · {{ statusLabels[animal.status] }}</option>
+      }
+    </select>
+  </label>
+  <button type="button" class="secondary" [disabled]="loading() || !selectedId() || animals().length === 0" (click)="simulateAnomaly.emit()">
+    <mat-icon>bolt</mat-icon>{{ loading() ? 'Enviando…' : 'Simular anomalía' }}
   </button>
   <button type="button" class="secondary" (click)="reportMode.emit()">Modo reporte</button>
+  @if (animals().length === 0) {
+    <p class="selection-note" role="status">No hay animales disponibles con collar IoT activo.</p>
+  }
 </div>

@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Service, computed, effect, inject, signal } from '@angular/core';
-import { EMPTY, Subscription, catchError, exhaustMap, timer } from 'rxjs';
+import { EMPTY, Subscription, catchError, exhaustMap, finalize, timer } from 'rxjs';
 import { IamStore } from '../../iam/application/iam.store';
 import { IotApi } from '../infrastructure/iot-api';
 import { AnimalVital, LiveAnomaly, LiveReading } from '../domain/model/iot-live.models';
@@ -29,6 +30,9 @@ export class IotStore {
   private readonly clockSignal = signal<number | null>(null);
   private readonly pausedSignal = signal(false);
   private readonly lastSimulatedSignal = signal<string | null>(null);
+  private readonly selectedSimulationId = signal('');
+  readonly simulationLoading = signal(false);
+  readonly simulationError = signal<string | null>(null);
   private readonly sameSession = computed(() => !!this.iam.currentAccount() && this.iam.currentAccount() === this.ownerSignal());
   readonly error = signal<string | null>(null);
   readonly detailError = signal<string | null>(null);
@@ -42,6 +46,8 @@ export class IotStore {
   readonly vitals = computed(() => this.sameSession() ? this.vitalsSignal() : []);
   readonly summary = computed(() => this.sameSession() ? this.summarySignal() : emptySummary());
   readonly monitored = computed(() => this.vitals().filter(v => v.status !== 'NO_DEVICE' && v.device));
+  readonly simulationAnimals = computed(() => this.vitals().filter(v => v.device?.active === true && typeof v.animalId === 'string' && !!v.animalId.trim()));
+  readonly selectedSimulationAnimal = computed(() => this.simulationAnimals().some(v => v.animalId === this.selectedSimulationId()) ? this.selectedSimulationId() : '');
   readonly withoutDevice = computed(() => this.vitals().filter(v => v.status === 'NO_DEVICE'));
   readonly attention = computed(() => this.monitored().filter(v => v.status === 'CRITICAL' || v.status === 'WARNING'));
   readonly critical = computed(() => this.monitored().filter(v => v.status === 'CRITICAL'));
@@ -76,7 +82,7 @@ export class IotStore {
     this.syncSession();
     this.pausedSignal.update(value => !value);
     if (this.paused()) {
-      this.cancelRequests();
+      this.cancelRequests(false);
     } else if (this.users && this.owner) {
       this.startPolling();
       if (this.detailId) this.refreshDetail();
@@ -102,15 +108,52 @@ export class IotStore {
   }
   readingsOf(id: string): LiveReading[] { return this.sameSession() && this.detailId === id ? this.readingsSignal() : []; }
   anomaliesOf(id: string): LiveAnomaly[] { return this.sameSession() && this.detailId === id ? this.anomaliesSignal() : []; }
+  selectSimulationAnimal(animalId: string): void {
+    if (this.simulationLoading()) return;
+    this.selectedSimulationId.set(animalId);
+    this.simulationError.set(null);
+    this.lastSimulatedSignal.set(null);
+  }
   simulateAnomaly(): void {
     this.syncSession();
-    const target = this.monitored().find(v => v.status === 'NORMAL');
-    if (!target || !this.owner || this.simulationSubscription && !this.simulationSubscription.closed) return;
+    if (this.simulationLoading()) return;
+    this.lastSimulatedSignal.set(null);
+    this.simulationError.set(null);
+    if (!this.owner) {
+      this.simulationError.set('Inicia sesión para solicitar una simulación.');
+      return;
+    }
+    const target = this.simulationAnimals().find(v => v.animalId === this.selectedSimulationAnimal());
+    if (!target || !target.animalId.trim()) {
+      this.simulationError.set('Selecciona un animal con collar IoT activo e identificador válido.');
+      return;
+    }
     const owner = this.owner;
-    this.simulationSubscription = this.api.simulate(target.animalId).subscribe({
-      next: () => { if (this.isCurrent(owner)) { this.lastSimulatedSignal.set('#' + target.earTag + ' ' + target.name); this.error.set(null); } },
-      error: () => { if (this.isCurrent(owner)) this.error.set('No se pudo simular la anomalía. Comprueba que la simulación esté habilitada en el servidor.'); },
+    this.simulationLoading.set(true);
+    this.simulationSubscription = this.api.simulate(target.animalId).pipe(
+      finalize(() => this.simulationLoading.set(false)),
+    ).subscribe({
+      next: () => {
+        if (this.isCurrent(owner)) this.lastSimulatedSignal.set('#' + target.earTag + ' ' + target.name);
+      },
+      error: (error: unknown) => {
+        if (this.isCurrent(owner)) this.simulationError.set(this.simulationErrorMessage(error));
+      },
     });
+  }
+  private simulationErrorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) return 'No se pudo solicitar la simulación.';
+    const detail = typeof error.error?.message === 'string' ? error.error.message.trim() : '';
+    const reason: Record<number, string> = {
+      0: 'No se pudo conectar con el servidor.',
+      400: 'La solicitud de simulación no es válida.',
+      401: 'La sesión expiró o no está autorizada.',
+      403: 'No tienes permiso para simular en este animal.',
+      404: 'La simulación no está habilitada o el animal no tiene un collar activo autorizado.',
+    };
+    const fallback = error.status >= 500 ? 'El servidor no pudo procesar la simulación.' : 'No se pudo solicitar la simulación.';
+    const message = reason[error.status] ?? fallback;
+    return detail ? message + ' ' + detail : message;
   }
   private startPolling(): void {
     if (this.polling || !this.owner) return;
@@ -161,13 +204,15 @@ export class IotStore {
     this.detailError.set(null);
     this.detailLoading.set(false);
   }
-  private cancelRequests(): void {
+  private cancelRequests(cancelSimulation = true): void {
     this.polling?.unsubscribe();
     this.polling = null;
     this.detailSubscription?.unsubscribe();
     this.detailSubscription = null;
-    this.simulationSubscription?.unsubscribe();
-    this.simulationSubscription = null;
+    if (cancelSimulation) {
+      this.simulationSubscription?.unsubscribe();
+      this.simulationSubscription = null;
+    }
   }
   private isCurrent(owner: typeof this.owner): boolean {
     return !!owner && this.owner === owner && this.iam.currentAccount() === owner;
@@ -185,6 +230,8 @@ export class IotStore {
     this.clearDetail();
     this.clockSignal.set(null);
     this.lastSimulatedSignal.set(null);
+    this.selectedSimulationId.set('');
+    this.simulationError.set(null);
     this.error.set(null);
     this.pausedSignal.set(false);
     this.searchQuery.set('');

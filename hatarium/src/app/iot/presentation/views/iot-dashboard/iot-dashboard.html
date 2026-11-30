@@ -6,6 +6,10 @@
     </div>
     <app-simulation-controls
       [paused]="store.paused()"
+      [animals]="store.simulationAnimals()"
+      [selectedId]="store.selectedSimulationAnimal()"
+      [loading]="store.simulationLoading()"
+      (selectedIdChange)="store.selectSimulationAnimal($event)"
       (pauseToggle)="store.togglePaused()"
       (simulateAnomaly)="store.simulateAnomaly()"
       (reportMode)="openReport()"
@@ -13,8 +17,10 @@
   </header>
 
   @if (store.lastSimulated(); as simulated) {
-    <p class="notice" role="status"><mat-icon>bolt</mat-icon>Anomalía simulada en {{ simulated }}.</p>
+    <p class="notice" role="status"><mat-icon>bolt</mat-icon>Simulación de fiebre aceptada para {{ simulated }}. Las lecturas y anomalías aparecerán cuando el servidor las procese.</p>
   }
+
+  @if (store.simulationError(); as simulationError) { <p class="notice" role="alert">{{ simulationError }}</p> }
 
   @if (store.error(); as error) { <p class="notice" role="alert">{{ error }}</p> }
 

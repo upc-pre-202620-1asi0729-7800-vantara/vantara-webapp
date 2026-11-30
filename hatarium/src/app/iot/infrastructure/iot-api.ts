@@ -57,7 +57,7 @@ export class IotApi {
         sampleCount: row.sampleCount, anomalies: row.anomalies })),
     })));
   }
-  simulate(animalId: string): Observable<unknown> {
-    return this.http.post(this.base + '/animals/' + encodeURIComponent(animalId) + '/simulations', { scenario: 'FEVER' });
+  simulate(animalId: string): Observable<{ animalId: string; scenario: 'FEVER' }> {
+    return this.http.post<{ animalId: string; scenario: 'FEVER' }>(this.base + '/animals/' + encodeURIComponent(animalId) + '/simulations', { scenario: 'FEVER' });
   }
 }
