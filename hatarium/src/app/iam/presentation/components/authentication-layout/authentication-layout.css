@@ -62,10 +62,9 @@ footer a {
 .hero-panel {
   min-width: 0;
   background-color: #0d4b34;
-  background-position: right center;
+  background-position: center;
   background-repeat: no-repeat;
-  /* The supplied reference includes both columns; this crops its right 58.25%. */
-  background-size: 171.7% 100%;
+  background-size: cover;
 }
 
 @media (max-width: 900px) {
@@ -74,12 +73,11 @@ footer a {
   }
 
   .hero-panel {
-    display: none;
-  }
-
-  .form-panel {
-    min-height: 100dvh;
-  }
+  min-width: 0;
+  background-color: #0d4b34;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 @media (max-width: 540px) {
