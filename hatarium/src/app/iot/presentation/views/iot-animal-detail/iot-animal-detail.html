@@ -1,7 +1,7 @@
 <div class="page">
   <a class="back" routerLink="/iot">← Monitoreo IoT</a>
 
-  @if (store.detailError(); as error) { <p role="alert">{{ error }}</p> }
+
   @if (vital(); as v) {
     <header class="head">
       <div>
@@ -67,6 +67,10 @@
       }
     </section>
   } @else {
-    <section class="panel empty"><strong>Animal no encontrado</strong><p>Vuelve al monitoreo y elige otro animal.</p></section>
+    @if (store.detailError(); as error) {
+      <section class="panel empty" role="alert"><strong>No se pudo cargar el detalle</strong><p>{{ error }}</p></section>
+    } @else {
+      <section class="panel empty"><strong>Detalle no disponible</strong><p>{{ store.paused() ? "Reanuda el monitoreo para cargarlo." : "Cargando datos del animal…" }}</p></section>
+    }
   }
 </div>

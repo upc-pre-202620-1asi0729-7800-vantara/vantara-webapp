@@ -25,6 +25,7 @@ export interface IotReportRow {
   heartRate: MetricStats | null;
   temperature: MetricStats | null;
   anomalies: number;
+  sampleCount: number;
 }
 
 export interface ReportAnimal {
@@ -63,6 +64,7 @@ export function buildIotReport(
       lotName: animal.lotName,
       heartRate: stats(own.map(r => r.heartRate)),
       temperature: stats(own.map(r => r.temperature)),
+      sampleCount: own.length,
       anomalies: anomalies.filter(a => a.animalId === animal.id && inPeriod(a.detectedAt)).length,
     };
   });

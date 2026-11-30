@@ -18,10 +18,16 @@
 
   @if (store.error(); as error) { <p class="notice" role="alert">{{ error }}</p> }
 
-  <app-iot-summary-bar [summary]="store.summary()" />
-  <app-iot-filters />
+  @if (store.clockMs() !== null) {
+    <app-iot-summary-bar [summary]="store.summary()" />
+    <app-iot-filters />
+  }
 
-  @if (store.monitored().length === 0) {
+  @if (store.error() && store.clockMs() === null) {
+    <section class="empty"><strong>Datos no disponibles</strong><p>El monitoreo se actualizará cuando vuelva la conexión.</p></section>
+  } @else if (store.clockMs() === null) {
+    <section class="empty"><strong>Datos no disponibles</strong><p>{{ store.paused() ? "Reanuda el monitoreo para cargar los datos." : "Cargando monitoreo…" }}</p></section>
+  } @else if (store.monitored().length === 0) {
     <section class="empty">
       <mat-icon>sensors_off</mat-icon>
       <strong>Sin datos de telemetría</strong>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { IotDevice } from '../../../domain/model/iot-device.entity';
+import { LiveDevice } from '../../../domain/model/iot-live.models';
 
 /** Collar state: connection, battery and signal, always with icon and text. */
 @Component({
@@ -28,7 +28,7 @@ import { IotDevice } from '../../../domain/model/iot-device.entity';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeviceStatusBadge {
-  readonly device = input<IotDevice | null>(null);
+  readonly device = input<LiveDevice | null>(null);
   protected readonly batteryIcon = computed(() => {
     const battery = this.device()?.battery ?? 0;
     return battery < 15 ? 'battery_alert' : battery < 50 ? 'battery_3_bar' : 'battery_full';

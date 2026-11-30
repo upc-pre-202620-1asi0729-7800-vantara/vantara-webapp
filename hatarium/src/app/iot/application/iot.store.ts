@@ -1,53 +1,46 @@
-import { Service, computed, inject, signal } from '@angular/core';
-import { Subscription, EMPTY, catchError, exhaustMap, timer } from 'rxjs';
+import { Service, computed, effect, inject, signal } from '@angular/core';
+import { EMPTY, Subscription, catchError, exhaustMap, timer } from 'rxjs';
+import { IamStore } from '../../iam/application/iam.store';
 import { IotApi } from '../infrastructure/iot-api';
-import { IotDevice } from '../domain/model/iot-device.entity';
-import { IotAnomaly } from '../domain/model/iot-anomaly.entity';
-import { TelemetryReading } from '../domain/model/telemetry-reading.entity';
-import { VitalThresholds } from '../domain/model/vital-thresholds';
+import { AnimalVital, LiveAnomaly, LiveReading } from '../domain/model/iot-live.models';
 import { VitalStatus } from '../domain/model/vital-status';
 import { IotSummary } from './iot-summary';
 
+export type { AnimalVital } from '../domain/model/iot-live.models';
 export type StatusFilter = VitalStatus | 'ALL';
-export interface AnimalVital {
-  animalId: string;
-  earTag: string;
-  name: string;
-  lotId: string;
-  lotName: string;
-  breed: string;
-  device: IotDevice | null;
-  latest: TelemetryReading | null;
-  status: VitalStatus;
-  thresholds: VitalThresholds;
-  heartRateSeries: number[];
-  temperatureSeries: number[];
-}
+const emptySummary = (): IotSummary => ({ monitored: 0, normal: 0, warning: 0, critical: 0, noSignal: 0 });
 
 @Service()
 export class IotStore {
   private readonly api = inject(IotApi);
+  private readonly iam = inject(IamStore);
+  private owner = this.iam.currentAccount();
+  private readonly ownerSignal = signal(this.owner);
   private polling: Subscription | null = null;
   private detailSubscription: Subscription | null = null;
+  private simulationSubscription: Subscription | null = null;
   private detailId: string | null = null;
   private users = 0;
   private readonly vitalsSignal = signal<AnimalVital[]>([]);
-  private readonly summarySignal = signal<IotSummary>({ monitored: 0, normal: 0, warning: 0, critical: 0, noSignal: 0 });
-  private readonly readingsSignal = signal<TelemetryReading[]>([]);
-  private readonly anomaliesSignal = signal<IotAnomaly[]>([]);
-  private readonly clockSignal = signal(Date.now());
+  private readonly summarySignal = signal<IotSummary>(emptySummary());
+  private readonly detailVitalSignal = signal<AnimalVital | null>(null);
+  private readonly readingsSignal = signal<LiveReading[]>([]);
+  private readonly anomaliesSignal = signal<LiveAnomaly[]>([]);
+  private readonly clockSignal = signal<number | null>(null);
   private readonly pausedSignal = signal(false);
   private readonly lastSimulatedSignal = signal<string | null>(null);
+  private readonly sameSession = computed(() => !!this.iam.currentAccount() && this.iam.currentAccount() === this.ownerSignal());
   readonly error = signal<string | null>(null);
   readonly detailError = signal<string | null>(null);
+  readonly detailLoading = signal(false);
   readonly searchQuery = signal('');
   readonly lotFilter = signal('ALL');
   readonly statusFilter = signal<StatusFilter>('ALL');
   readonly paused = this.pausedSignal.asReadonly();
-  readonly clockMs = this.clockSignal.asReadonly();
-  readonly lastSimulated = this.lastSimulatedSignal.asReadonly();
-  readonly vitals = this.vitalsSignal.asReadonly();
-  readonly summary = this.summarySignal.asReadonly();
+  readonly clockMs = computed(() => this.sameSession() ? this.clockSignal() : null);
+  readonly lastSimulated = computed(() => this.sameSession() ? this.lastSimulatedSignal() : null);
+  readonly vitals = computed(() => this.sameSession() ? this.vitalsSignal() : []);
+  readonly summary = computed(() => this.sameSession() ? this.summarySignal() : emptySummary());
   readonly monitored = computed(() => this.vitals().filter(v => v.status !== 'NO_DEVICE' && v.device));
   readonly withoutDevice = computed(() => this.vitals().filter(v => v.status === 'NO_DEVICE'));
   readonly attention = computed(() => this.monitored().filter(v => v.status === 'CRITICAL' || v.status === 'WARNING'));
@@ -60,53 +53,80 @@ export class IotStore {
       && (this.statusFilter() === 'ALL' || v.status === this.statusFilter()));
   });
 
+  constructor() {
+    effect(() => {
+      const account = this.iam.currentAccount();
+      if (account !== this.owner) this.changeSession(account);
+    });
+  }
+
   start(): void {
+    this.syncSession();
     this.users++;
-    if (!this.polling) this.startPolling();
+    if (!this.polling && this.owner && !this.paused()) this.startPolling();
   }
   stop(): void {
     this.users = Math.max(0, this.users - 1);
     if (!this.users) {
-      this.polling?.unsubscribe();
-      this.polling = null;
-      this.closeDetail();
+      this.cancelRequests();
+      this.detailId = null;
     }
   }
   togglePaused(): void {
+    this.syncSession();
     this.pausedSignal.update(value => !value);
-    if (!this.paused() && this.users) {
-      this.polling?.unsubscribe();
+    if (this.paused()) {
+      this.cancelRequests();
+    } else if (this.users && this.owner) {
       this.startPolling();
+      if (this.detailId) this.refreshDetail();
     }
   }
   openDetail(id: string): void {
+    this.syncSession();
+    this.detailSubscription?.unsubscribe();
+    this.detailSubscription = null;
     this.detailId = id;
-    this.readingsSignal.set([]);
-    this.anomaliesSignal.set([]);
-    this.refreshDetail();
+    this.clearDetail();
+    this.detailLoading.set(true);
+    if (!this.paused() && this.owner) this.refreshDetail();
   }
   closeDetail(): void {
     this.detailSubscription?.unsubscribe();
     this.detailSubscription = null;
     this.detailId = null;
+    this.clearDetail();
   }
-  vitalOf(id: string): AnimalVital | undefined { return this.vitals().find(v => v.animalId === id); }
-  readingsOf(id: string): TelemetryReading[] { return this.detailId === id ? this.readingsSignal() : []; }
-  anomaliesOf(id: string): IotAnomaly[] { return this.detailId === id ? this.anomaliesSignal() : []; }
+  vitalOf(id: string): AnimalVital | undefined {
+    return this.sameSession() && this.detailId === id ? this.detailVitalSignal() ?? undefined : undefined;
+  }
+  readingsOf(id: string): LiveReading[] { return this.sameSession() && this.detailId === id ? this.readingsSignal() : []; }
+  anomaliesOf(id: string): LiveAnomaly[] { return this.sameSession() && this.detailId === id ? this.anomaliesSignal() : []; }
   simulateAnomaly(): void {
+    this.syncSession();
     const target = this.monitored().find(v => v.status === 'NORMAL');
-    if (!target) return;
-    this.api.simulate(target.animalId).subscribe({
-      next: () => { this.lastSimulatedSignal.set('#' + target.earTag + ' ' + target.name); this.error.set(null); },
-      error: () => this.error.set('No se pudo simular la anomalía. Comprueba que la simulación esté habilitada en el servidor.'),
+    if (!target || !this.owner || this.simulationSubscription && !this.simulationSubscription.closed) return;
+    const owner = this.owner;
+    this.simulationSubscription = this.api.simulate(target.animalId).subscribe({
+      next: () => { if (this.isCurrent(owner)) { this.lastSimulatedSignal.set('#' + target.earTag + ' ' + target.name); this.error.set(null); } },
+      error: () => { if (this.isCurrent(owner)) this.error.set('No se pudo simular la anomalía. Comprueba que la simulación esté habilitada en el servidor.'); },
     });
   }
   private startPolling(): void {
-    this.polling = timer(0, 5000).pipe(
-      exhaustMap(() => this.paused() ? EMPTY : this.api.vitals().pipe(
-        catchError(() => { this.error.set('No se pudo actualizar el monitoreo IoT. Revisa tu conexión o sesión.'); return EMPTY; }),
-      )),
-    ).subscribe(snapshot => {
+    if (this.polling || !this.owner) return;
+    const owner = this.owner;
+    this.polling = timer(0, 5000).pipe(exhaustMap(() => this.api.vitals().pipe(
+      catchError(() => {
+        if (this.isCurrent(owner) && !this.paused()) {
+          this.vitalsSignal.set([]);
+          this.summarySignal.set(emptySummary());
+          this.clockSignal.set(null);
+          this.error.set('No se pudo actualizar el monitoreo IoT. Revisa tu conexión o sesión.');
+        }
+        return EMPTY;
+      }),
+    ))).subscribe(snapshot => {
+      if (!this.isCurrent(owner) || this.paused()) return;
       this.vitalsSignal.set(snapshot.animals);
       this.summarySignal.set(snapshot.summary);
       this.clockSignal.set(Date.parse(snapshot.generatedAt));
@@ -115,16 +135,64 @@ export class IotStore {
     });
   }
   private refreshDetail(): void {
-    if (!this.detailId || this.detailSubscription && !this.detailSubscription.closed) return;
+    if (!this.detailId || !this.owner || this.paused() || this.detailSubscription && !this.detailSubscription.closed) return;
     const id = this.detailId;
+    const owner = this.owner;
     this.detailSubscription = this.api.detail(id).subscribe({
       next: detail => {
-        if (this.detailId !== id) return;
+        if (!this.isCurrent(owner) || this.paused() || this.detailId !== id) return;
+        this.detailVitalSignal.set(detail.vital);
         this.readingsSignal.set(detail.readings);
         this.anomaliesSignal.set(detail.recentAnomalies);
         this.detailError.set(null);
+        this.detailLoading.set(false);
       },
-      error: () => this.detailError.set('No se pudo cargar el detalle y el historial del animal.'),
+      error: () => {
+        if (!this.isCurrent(owner) || this.paused() || this.detailId !== id) return;
+        this.clearDetail();
+        this.detailError.set('No se pudo cargar el detalle y el historial del animal. Revisa tu conexión o sesión.');
+      },
     });
+  }
+  private clearDetail(): void {
+    this.detailVitalSignal.set(null);
+    this.readingsSignal.set([]);
+    this.anomaliesSignal.set([]);
+    this.detailError.set(null);
+    this.detailLoading.set(false);
+  }
+  private cancelRequests(): void {
+    this.polling?.unsubscribe();
+    this.polling = null;
+    this.detailSubscription?.unsubscribe();
+    this.detailSubscription = null;
+    this.simulationSubscription?.unsubscribe();
+    this.simulationSubscription = null;
+  }
+  private isCurrent(owner: typeof this.owner): boolean {
+    return !!owner && this.owner === owner && this.iam.currentAccount() === owner;
+  }
+  private syncSession(): void {
+    const account = this.iam.currentAccount();
+    if (account !== this.owner) this.changeSession(account);
+  }
+  private changeSession(account: typeof this.owner): void {
+    this.cancelRequests();
+    this.owner = account;
+    this.ownerSignal.set(account);
+    this.vitalsSignal.set([]);
+    this.summarySignal.set(emptySummary());
+    this.clearDetail();
+    this.clockSignal.set(null);
+    this.lastSimulatedSignal.set(null);
+    this.error.set(null);
+    this.pausedSignal.set(false);
+    this.searchQuery.set('');
+    this.lotFilter.set('ALL');
+    this.statusFilter.set('ALL');
+    if (account && this.users) {
+      this.startPolling();
+      if (this.detailId) { this.detailLoading.set(true); this.refreshDetail(); }
+    }
   }
 }

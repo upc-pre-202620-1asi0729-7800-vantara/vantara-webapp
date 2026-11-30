@@ -17,7 +17,7 @@ import { VitalCard } from '../../components/vital-card/vital-card';
 export class IotDashboard implements OnDestroy {
   protected readonly store = inject(IotStore);
   private readonly router = inject(Router);
-  protected readonly clock = computed(() => new Date(this.store.clockMs()).toLocaleTimeString('es-PE'));
+  protected readonly clock = computed(() => this.store.clockMs() === null ? '—' : new Date(this.store.clockMs()!).toLocaleTimeString('es-PE'));
   constructor() { this.store.start(); }
   ngOnDestroy(): void { this.store.stop(); }
   protected openReport(): void { void this.router.navigateByUrl('/iot/report'); }
