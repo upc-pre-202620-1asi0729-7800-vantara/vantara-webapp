@@ -16,6 +16,12 @@ export class NotificationItem {
 
   @Output() read = new EventEmitter<string>();
 
+  get isIotAlert(): boolean {
+    if (this.notification.type !== 'HEALTH_ALERT') return false;
+    const source = ${this.notification.title} .toLowerCase();
+    return source.includes('iot') || source.includes('collar');
+  }
+
   get icon(): string {
     return ({ CALVING_REGISTERED: 'child_care', ANIMAL_REGISTERED: 'pets',
       FEEDING_REGISTERED: 'grass', HEALTH_ALERT: 'health_and_safety',

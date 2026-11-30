@@ -23,3 +23,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #168a58; outline-offs
   .item-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
   .item-actions { justify-content: flex-start; gap: 12px; }
 }
+
+/* IoT health events use restrained red accents to signal a risk state. */
+.notification.iot-alert { border-color: #f0c5bf; background: #fffaf9; }
+.notification.iot-alert.unread { border-color: #e8aaa2; background: #fff4f2; box-shadow: inset 3px 0 #c9443b; }
+.notification.iot-alert .event-icon { color: #b63b33; background: #fde8e5; }
+.notification.iot-alert .category { color: #a23932; }
+.notification.iot-alert h3 { color: #762c27; }
+.notification.iot-alert .unread-dot { background: #c9443b; }
+.notification.iot-alert .item-actions button { border-color: #edc3be; color: #9d342d; }
+.notification.iot-alert .item-actions a { color: #9d342d; }

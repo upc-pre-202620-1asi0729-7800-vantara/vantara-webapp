@@ -1,4 +1,4 @@
-<article class="notification" [class.unread]="!notification.isRead()" [class.birth]="notification.type === 'CALVING_REGISTERED'">
+<article class="notification" [class.unread]="!notification.isRead()" [class.birth]="notification.type === 'CALVING_REGISTERED'" [class.iot-alert]="isIotAlert">
   <div class="event-icon" aria-hidden="true"><mat-icon>{{ icon }}</mat-icon></div>
   <div class="notification-content">
     <div class="item-heading"><span class="category">{{ 'notifications.' + categoryKey | translate }}</span><time>{{ notification.formattedDate() }}</time></div>
