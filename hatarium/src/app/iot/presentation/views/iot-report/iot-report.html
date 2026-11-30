@@ -11,12 +11,12 @@
           type="button"
           [class.active]="period() === option.value"
           [attr.aria-pressed]="period() === option.value"
-          (click)="period.set(option.value)"
+          (click)="selectPeriod(option.value)"
         >{{ option.label }}</button>
       }
     </div>
-    <button type="button" class="secondary" (click)="print()">Imprimir / PDF</button>
-    <button type="button" class="primary" [disabled]="loading() || !!error()" (click)="exportCsv()">Exportar CSV</button>
+    <button type="button" class="secondary" [disabled]="!ready()" (click)="print()">Imprimir / PDF</button>
+    <button type="button" class="primary" [disabled]="!ready()" (click)="exportCsv()">Exportar CSV</button>
   </div>
 
   @if (error(); as message) { <p role="alert">{{ message }}</p> } @else if (loading()) { <p>Cargando reporte…</p> } @else if (rows().length === 0) {
