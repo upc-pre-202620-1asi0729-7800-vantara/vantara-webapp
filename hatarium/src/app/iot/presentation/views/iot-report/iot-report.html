@@ -1,8 +1,9 @@
 <div class="page">
   <a class="back no-print" routerLink="/iot">← Monitoreo IoT</a>
   <h1>Reporte IoT</h1>
-  <p class="sub">Resumen por animal · {{ periodLabel() }} · {{ totalAnomalies() }} anomalías en total</p>
+  <p class="sub">Resumen por animal · {{ periodLabel() }} · {{ rows().length }} animales · {{ totalAnomalies() }} anomalías en total</p>
 
+  <p>Fecha de generación: {{ generatedAt() || "—" }}</p>
   <div class="toolbar no-print">
     <div class="periods" role="group" aria-label="Periodo del reporte">
       @for (option of periods; track option.value) {
@@ -15,10 +16,10 @@
       }
     </div>
     <button type="button" class="secondary" (click)="print()">Imprimir / PDF</button>
-    <button type="button" class="primary" (click)="exportCsv()">Exportar CSV</button>
+    <button type="button" class="primary" [disabled]="loading() || !!error()" (click)="exportCsv()">Exportar CSV</button>
   </div>
 
-  @if (rows().length === 0) {
+  @if (error(); as message) { <p role="alert">{{ message }}</p> } @else if (loading()) { <p>Cargando reporte…</p> } @else if (rows().length === 0) {
     <section class="empty">
       <strong>Sin datos de telemetría</strong>
       <p>No hay animales con dispositivo ni lecturas recientes.</p>
