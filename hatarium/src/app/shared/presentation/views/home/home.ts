@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -71,7 +71,7 @@ interface FeaturedAnimal {
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class Home implements OnInit {
+export class Home implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionProfile);
   /** Live IoT figures shared with the /iot screens. */
@@ -95,6 +95,8 @@ export class Home implements OnInit {
     this.iot.start();
     this.load();
   }
+
+  ngOnDestroy(): void { this.iot.stop(); }
 
   private greetingFor(hour: number): string {
     if (hour < 12) return 'home.greetingMorning';

@@ -2,12 +2,10 @@
   <header class="head">
     <div>
       <h1>Monitoreo IoT</h1>
-      <p>Signos vitales en vivo de tu ganado. Reloj simulado: {{ clock() }}</p>
+      <p>Signos vitales en vivo de tu ganado. Última actualización: {{ clock() }}</p>
     </div>
     <app-simulation-controls
-      [speed]="store.speed()"
       [paused]="store.paused()"
-      (speedChange)="store.setSpeed($event)"
       (pauseToggle)="store.togglePaused()"
       (simulateAnomaly)="store.simulateAnomaly()"
       (reportMode)="openReport()"
@@ -17,6 +15,8 @@
   @if (store.lastSimulated(); as simulated) {
     <p class="notice" role="status"><mat-icon>bolt</mat-icon>Anomalía simulada en {{ simulated }}.</p>
   }
+
+  @if (store.error(); as error) { <p class="notice" role="alert">{{ error }}</p> }
 
   <app-iot-summary-bar [summary]="store.summary()" />
   <app-iot-filters />

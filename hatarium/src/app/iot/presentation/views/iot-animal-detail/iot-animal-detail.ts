@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,8 +28,8 @@ interface Chart {
   styleUrl: './iot-animal-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class IotAnimalDetail {
-  private readonly store = inject(IotStore);
+export class IotAnimalDetail implements OnDestroy {
+  protected readonly store = inject(IotStore);
   private readonly animalId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly width = WIDTH;
@@ -38,14 +38,17 @@ export class IotAnimalDetail {
   protected readonly vital = computed(() => this.store.vitalOf(this.animalId));
   protected readonly statusLabel = computed(() => VITAL_STATUS_LABEL[this.vital()?.status ?? 'NO_DEVICE']);
   protected readonly statusIcon = computed(() => VITAL_STATUS_ICON[this.vital()?.status ?? 'NO_DEVICE']);
-  protected readonly events = computed(() => [...this.store.anomaliesOf(this.animalId)].reverse().slice(0, 12));
+  protected readonly events = computed(() => this.store.anomaliesOf(this.animalId).slice(0, 12));
 
   protected readonly heartChart = computed(() => this.chart('heartRate'));
   protected readonly temperatureChart = computed(() => this.chart('temperature'));
 
   constructor() {
     this.store.start();
+    this.store.openDetail(this.animalId);
   }
+
+  ngOnDestroy(): void { this.store.closeDetail(); this.store.stop(); }
 
   private chart(metric: 'heartRate' | 'temperature'): Chart | null {
     const vital = this.vital();
