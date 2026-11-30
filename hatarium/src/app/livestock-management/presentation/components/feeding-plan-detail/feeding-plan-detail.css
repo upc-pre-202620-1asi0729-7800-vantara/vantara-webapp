@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: block;
   font-family: 'Poppins', sans-serif;
 }
@@ -444,4 +444,62 @@
     gap: 8px;
   }
 
+}
+
+/* Latest recorded consumption for this plan. */
+.consumption-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(130px, 0.8fr) minmax(190px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #dfeee3;
+  border-radius: 12px;
+  background: #fbfefc;
+}
+
+.consumption-feed,
+.consumption-metric,
+.consumption-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.consumption-label {
+  color: #75827b;
+  font-size: 12px;
+}
+
+.consumption-summary strong {
+  color: #173d2d;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.consumption-notes {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid #e4eee7;
+}
+
+.consumption-notes p,
+.consumption-empty {
+  margin: 0;
+  color: #617069;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.consumption-empty {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fbfefc;
+}
+
+@media (max-width: 700px) {
+  .consumption-summary { grid-template-columns: 1fr; }
+  .consumption-notes { grid-column: auto; }
 }

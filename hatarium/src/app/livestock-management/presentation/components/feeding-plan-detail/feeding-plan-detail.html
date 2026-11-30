@@ -1,4 +1,4 @@
-﻿<div class="feeding-detail">
+<div class="feeding-detail">
 
   @if (plan(); as currentPlan) {
 
@@ -383,6 +383,42 @@
       </div>
 
     </section>
+
+    <section class="detail-card consumption-card">
+      <div class="section-header">
+        <div class="section-icon"><mat-icon>history</mat-icon></div>
+        <div>
+          <h2>{{ 'feeding.latestConsumption' | translate }}</h2>
+          <p>{{ 'feeding.latestConsumptionSubtitle' | translate }}</p>
+        </div>
+      </div>
+
+      @if (latestConsumption(); as consumption) {
+        <div class="consumption-summary">
+          <div class="consumption-feed">
+            <span class="consumption-label">{{ 'feeding.ingredient' | translate }}</span>
+            <strong>{{ consumption.feedName }}</strong>
+          </div>
+          <div class="consumption-metric">
+            <span class="consumption-label">{{ 'feeding.quantity' | translate }}</span>
+            <strong>{{ consumption.quantity }} {{ consumption.unit }}</strong>
+          </div>
+          <div class="consumption-metric">
+            <span class="consumption-label">{{ 'feeding.recordedAt' | translate }}</span>
+            <strong>{{ consumption.feedAt | date:'dd MMM yyyy, HH:mm' }}</strong>
+          </div>
+          @if (consumption.notes) {
+            <div class="consumption-notes">
+              <span class="consumption-label">{{ 'feeding.notes' | translate }}</span>
+              <p>{{ consumption.notes }}</p>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="consumption-empty">{{ 'feeding.noConsumptionForPlan' | translate }}</p>
+      }
+    </section>
+
 
   } @else {
 

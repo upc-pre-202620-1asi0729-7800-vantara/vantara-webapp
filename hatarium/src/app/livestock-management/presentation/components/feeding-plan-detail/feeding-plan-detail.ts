@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {LivestockStore} from '../../../application/livestock-store';
 import {FeedingPlan} from '../../../domain/model/feeding-plan.entity';
+import {FeedingLog} from '../../../domain/model/feeding-log.entity';
 import { MatIconModule } from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 
@@ -28,6 +29,7 @@ export class FeedingPlanDetail {
 
   readonly feedingPlans = this.livestockStore.feedingPlans;
   readonly feedingPlanItems = this.livestockStore.feedingPlanItems;
+  readonly feedingLogs = this.livestockStore.feedingLogs;
   readonly lots = this.livestockStore.lots;
   readonly animals = this.livestockStore.animals;
 
@@ -42,6 +44,12 @@ export class FeedingPlanDetail {
       .filter(item => item.feedingPlanId === this.planId)
   );
 
+  readonly latestConsumption = computed<FeedingLog | null>(() => {
+    const planItemIds = new Set(this.planItems().map(item => item.id));
+    return this.feedingLogs()
+      .filter(log => planItemIds.has(log.planItemId))
+      .sort((a, b) => new Date(b.feedAt).getTime() - new Date(a.feedAt).getTime())[0] ?? null;
+  });
   readonly lot = computed(() => {
     const currentPlan = this.plan();
 
@@ -55,6 +63,7 @@ export class FeedingPlanDetail {
   constructor() {
     this.livestockStore.loadFeedingPlans();
     this.livestockStore.loadFeedingPlanItems();
+    this.livestockStore.loadFeedingLogs();
     this.livestockStore.loadLots();
     this.livestockStore.loadAnimals();
   }
