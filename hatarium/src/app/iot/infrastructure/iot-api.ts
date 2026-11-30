@@ -1,3 +1,5 @@
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { Service, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { IotDevice } from '../domain/model/iot-device.entity';
@@ -19,6 +21,12 @@ export interface IotSnapshot {
  */
 @Service()
 export class IotApi {
+  private readonly http = inject(HttpClient);
+
+  activateDevice(animalId: string): Observable<unknown> {
+    return this.http.put(environment.vantaraBackendBaseUrl + '/iot/devices/' + encodeURIComponent(animalId), {});
+  }
+
   private readonly deviceAssembler = inject(DeviceAssembler);
   private readonly telemetryAssembler = inject(TelemetryAssembler);
   private simulator: TelemetrySimulator | null = null;

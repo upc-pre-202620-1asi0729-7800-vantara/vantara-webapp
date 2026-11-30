@@ -1,4 +1,5 @@
-﻿import {
+import { IotApi } from '../../../../iot/infrastructure/iot-api';
+import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -42,6 +43,7 @@ import {SessionProfile} from '../../../../shared/application/session-profile';
 export class AnimalAdd {
 
   private livestockStore = inject(LivestockStore);
+  private iotApi = inject(IotApi);
   private sessionProfile = inject(SessionProfile);
   private router = inject(Router);
 
@@ -65,6 +67,8 @@ export class AnimalAdd {
   photoUrl = signal('');
   readonly photoError = signal<string | null>(null);
   readonly saving = signal(false);
+  readonly activateCollar = signal(false);
+  readonly registered = signal(false);
   readonly saveError = signal<string | null>(null);
 
   constructor() {
@@ -137,7 +141,7 @@ export class AnimalAdd {
   }
 
   registerAnimal() {
-    if (this.saving()) return;
+    if (this.saving() || this.registered()) return;
     if (
       !this.selectedLot() ||
       !this.earTag() ||
@@ -185,9 +189,28 @@ export class AnimalAdd {
     this.saving.set(true);
     this.saveError.set(null);
     this.livestockStore.createAnimal(newAnimal).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.router.navigate(['/livestock/animals']);
+      next: animal => {
+        if (!this.activateCollar()) {
+          this.saving.set(false);
+          this.router.navigate(['/livestock/animals']);
+          return;
+        }
+        this.registered.set(true);
+        if (!animal.id) {
+          this.saving.set(false);
+          this.saveError.set('El animal fue registrado, pero no se recibió su identificador para activar el collar.');
+          return;
+        }
+        this.iotApi.activateDevice(animal.id).subscribe({
+          next: () => {
+            this.saving.set(false);
+            this.router.navigate(['/livestock/animals']);
+          },
+          error: () => {
+            this.saving.set(false);
+            this.saveError.set('El animal fue registrado, pero no se pudo activar el collar. Puedes volver a la lista de animales.');
+          },
+        });
       },
       error: () => {
         this.saving.set(false);

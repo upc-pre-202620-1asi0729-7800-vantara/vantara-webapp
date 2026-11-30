@@ -1,4 +1,4 @@
-﻿<div class="animal-add-page">
+<div class="animal-add-page">
 
   <!-- HEADER -->
   <section class="page-header">
@@ -363,6 +363,10 @@
         }
       </mat-card>
       <div class="form-actions">
+        <label>
+          <input type="checkbox" [checked]="activateCollar()" [disabled]="saving() || registered()" (change)="activateCollar.set($any($event.target).checked)">
+          Activar collar IoT para este animal (opcional)
+        </label>
         @if (saveError()) {
           <p role="alert">{{ saveError() }}</p>
         }
@@ -376,7 +380,7 @@
         <button
           mat-flat-button
           class="save-button"
-          [disabled]="saving()"
+          [disabled]="saving() || registered()"
           (click)="registerAnimal()">
           <mat-icon>check</mat-icon>
           {{ 'animalAdd.register' | translate }}
