@@ -35,7 +35,9 @@ export class VerifyEmail {
     if (!this.verificationRequested() || !account?.emailVerified || account.email !== requestedEmail) return;
 
     this.verificationRequested.set(false);
-    void this.router.navigate(['/iam/sign-in']);
+    void this.router.navigate(['/iam/sign-in'], {
+      queryParams: {plan: this.route.snapshot.queryParamMap.get('plan') ?? undefined}
+    });
   });
 
   protected submit(): void {
