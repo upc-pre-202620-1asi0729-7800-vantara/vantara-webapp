@@ -6,7 +6,7 @@
       <mat-card-content>
         <p class="price">{{ plan.price }} {{ 'payments.perMonth' | translate }}</p>
         <p>{{ plan.animals }}</p>
-        <button mat-raised-button color="primary" type="button" (click)="selectPlan(plan.id)">
+        <button mat-raised-button color="primary" type="button" (click)="selectPlan()">
           {{ 'payments.selectPlanBtn' | translate }}
         </button>
       </mat-card-content>

@@ -14,18 +14,11 @@ export const routes: Routes = [
   },
 
   {
-    path: 'suscripcion/planes',
-    loadComponent: () =>
-      import('./payments/presentation/views/plans-view/plans-view')
-        .then(m => m.PlansView)
-  },
-  {
     path: 'suscripcion',
     loadComponent: () =>
       import('./payments/presentation/views/subscription-payment-view/subscription-payment-view')
         .then(m => m.SubscriptionPaymentView)
   },
-
   {
     path: '',
     component: Layout,

@@ -521,6 +521,8 @@
     "confirmPayment": "Confirmar pago",
     "method": "Método de pago",
     "paymentSuccess": "Pago exitoso",
+    "simulatePayment": "Simular pago",
+    "registrationPaymentSuccess": "Pago exitoso. Ahora verifica tu correo para continuar.",
     "subscriptionActivated": "¡Suscripción activada!",
     "backToSettings": "Volver a configuración",
     "history": "Historial de pagos",

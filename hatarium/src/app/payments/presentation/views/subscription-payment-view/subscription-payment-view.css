@@ -935,3 +935,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+.payment-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #a9d9bc;
+  border-radius: 10px;
+  background: #edf8f0;
+  color: #145b3d;
+  font-weight: 700;
+}
+
+.payment-success mat-icon {
+  color: #20804f;
+  flex: 0 0 auto;
+}

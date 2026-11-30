@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -34,7 +35,8 @@ interface Plan {
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatIconModule
+    MatIconModule,
+    TranslatePipe
   ],
   templateUrl: './subscription-payment-view.html',
   styleUrl: './subscription-payment-view.css',
@@ -44,7 +46,9 @@ export class SubscriptionPaymentView {
   private fb = inject(FormBuilder);
   private service = inject(PaymentService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   paymentError = '';
+  paymentSuccess = false;
   paying = false;
 
   readonly plans: Plan[] = [
@@ -110,6 +114,9 @@ export class SubscriptionPaymentView {
     cvv: ['', [Validators.required, Validators.minLength(3)]]
   });
 
+  get isRegistrationFlow(): boolean {
+    return this.route.snapshot.queryParamMap.get('flow') === 'register';
+  }
   selectPlan(plan: Plan): void {
     this.selectedPlan = plan;
   }
@@ -142,11 +149,32 @@ export class SubscriptionPaymentView {
   }
 
   pay(): void {
-    if (this.form.invalid || this.paying) {
+    if (this.form.invalid || this.paying || this.paymentSuccess) {
       this.form.markAllAsTouched();
       return;
     }
+
     this.paymentError = '';
+    this.paymentSuccess = false;
+
+    if (this.isRegistrationFlow) {
+      const email = this.route.snapshot.queryParamMap.get('email');
+      if (!email) {
+        void this.router.navigate(['/iam/sign-up']);
+        return;
+      }
+
+      // Registration checkout is explicitly a demo: no card data or charge is sent to the API.
+      this.paymentSuccess = true;
+      this.paying = true;
+      window.setTimeout(() => {
+        void this.router.navigate(['/iam/verify-email'], {
+          queryParams: {email, plan: this.selectedPlan.id}
+        });
+      }, 1400);
+      return;
+    }
+
     this.paying = true;
     this.service.create({
       concept: `Suscripción ${this.selectedPlan.name}`,

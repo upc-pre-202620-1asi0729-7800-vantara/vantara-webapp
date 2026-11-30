@@ -201,10 +201,22 @@
 
               <!-- BOTÓN DE PAGO DESTACADO -->
               <div class="form-action-box">
-                <p *ngIf="paymentError" role="alert">{{ paymentError }}</p>
-                <button mat-flat-button class="btn-submit-pay" type="submit" [disabled]="paying">
-                  <mat-icon>lock</mat-icon>
-                  <span>Pagar S/ {{ selectedPlan.price }} y activar cuenta</span>
+                @if (paymentSuccess) {
+                  <p class="payment-success" role="status">
+                    <mat-icon>check_circle</mat-icon>
+                    {{ 'payments.registrationPaymentSuccess' | translate }}
+                  </p>
+                }
+                @if (paymentError) {
+                  <p role="alert">{{ paymentError }}</p>
+                }
+                <button mat-flat-button class="btn-submit-pay" type="submit" [disabled]="paying || paymentSuccess">
+                  <mat-icon>{{ isRegistrationFlow ? 'play_circle' : 'lock' }}</mat-icon>
+                  @if (isRegistrationFlow) {
+                    <span>{{ 'payments.simulatePayment' | translate }} S/ {{ selectedPlan.price }}</span>
+                  } @else {
+                    <span>Pagar S/ {{ selectedPlan.price }} y activar cuenta</span>
+                  }
                 </button>
               </div>
 

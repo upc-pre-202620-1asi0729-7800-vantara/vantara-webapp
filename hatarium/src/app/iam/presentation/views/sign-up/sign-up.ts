@@ -57,8 +57,8 @@ export class SignUp {
     if (!this.registrationRequested() || account?.email !== requestedEmail) return;
 
     this.registrationRequested.set(false);
-    void this.router.navigate(['/suscripcion/planes'], {
-      queryParams: {email: account.email}
+    void this.router.navigate(['/suscripcion'], {
+      queryParams: {flow: 'register', email: account.email}
     });
   });
 
