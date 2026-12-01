@@ -48,6 +48,90 @@
     </div>
   </div>
 
+
+  @if (store.pendingIotCares().length > 0) {
+    <section class="iot-pending-section">
+
+      <div class="iot-pending-header">
+        <h2 class="iot-pending-title">
+          <mat-icon>sensors</mat-icon>
+          Atenciones IoT por asignar
+        </h2>
+
+        <span class="iot-pending-count">
+        {{ store.pendingIotCares().length }} pendientes
+      </span>
+      </div>
+
+      <div class="iot-pending-list">
+
+        @for (care of store.pendingIotCares(); track care.anomalyId) {
+          <article class="iot-pending-card">
+
+            <div class="iot-pending-animal">
+
+            <span class="iot-pending-warning">
+              <mat-icon>warning</mat-icon>
+              Requiere asignación veterinaria
+            </span>
+
+              <strong>
+                {{ animalLabel(care.animalId) }}
+              </strong>
+
+              <small>
+                Detectada:
+                {{ care.detectedAt | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+
+              <small>
+                Código de atención: #{{ care.anomalyId }}
+              </small>
+
+            </div>
+
+            <div class="iot-assignment-controls">
+
+              <select
+                class="iot-veterinarian-select"
+                [value]="selectedVeterinarians()[care.anomalyId] || ''"
+                (change)="selectVeterinarian(care.anomalyId, +$any($event.target).value)"
+              >
+                <option value="" disabled>
+                  Seleccionar veterinario
+                </option>
+
+                @for (vet of store.veterinarians(); track vet.id) {
+                  <option [value]="vet.id">
+                    {{ vet.fullName }}
+                  </option>
+                }
+              </select>
+
+              <button
+                class="iot-assign-button"
+                [disabled]="
+                !selectedVeterinarians()[care.anomalyId] ||
+                assigningAnomalyId() !== null
+              "
+                (click)="assignVeterinarian(care.anomalyId)"
+              >
+                {{
+                  assigningAnomalyId() === care.anomalyId
+                    ? 'Asignando...'
+                    : 'Asignar veterinario'
+                }}
+              </button>
+
+            </div>
+
+          </article>
+        }
+
+      </div>
+    </section>
+  }
+
   <mat-tab-group>
     <mat-tab [label]="'RANCHER_APPOINTMENTS.TAB_APPOINTMENTS' | translate">
       <div class="tab-content">

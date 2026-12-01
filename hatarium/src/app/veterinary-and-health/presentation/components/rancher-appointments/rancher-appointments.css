@@ -48,3 +48,161 @@
 .empty-text { color: #94a3b8; font-size: 0.85rem; text-align: center; padding: 1rem 0; }
 .btn-outline { border-color: #d1d5db !important; color: #374151 !important; font-weight: 600 !important; border-radius: 8px !important; }
 @media (max-width: 960px) { .kpi-grid { grid-template-columns: 1fr; } .appointment-card { flex-direction: column; align-items: flex-start; } }
+
+/* ================================
+   PENDING IoT CARE ASSIGNMENTS
+================================ */
+
+.iot-pending-section {
+  background: #ffffff;
+  border: 1px solid #eef2f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.iot-pending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.iot-pending-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: #0c1c17;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.iot-pending-title mat-icon {
+  color: #07583f;
+}
+
+.iot-pending-count {
+  background: #fef3c7;
+  color: #b45309;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.iot-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.iot-pending-card {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 280px);
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #eef2f0;
+  border-radius: 10px;
+  background: #fbfdfb;
+}
+
+.iot-pending-animal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.iot-pending-animal strong {
+  color: #1e293b;
+  font-size: 0.9rem;
+}
+
+.iot-pending-animal small {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.iot-pending-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #b45309;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.iot-pending-warning mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.iot-assignment-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.iot-veterinarian-select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.iot-veterinarian-select:focus {
+  border-color: #07583f;
+  box-shadow: 0 0 0 2px #07583f18;
+}
+
+.iot-assign-button {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: #07583f;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.iot-assign-button:hover:not(:disabled) {
+  background: #064530;
+}
+
+.iot-assign-button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.iot-pending-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  background: #f8faf9;
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .iot-pending-card {
+    grid-template-columns: 1fr;
+  }
+
+  .iot-assignment-controls {
+    width: 100%;
+  }
+}

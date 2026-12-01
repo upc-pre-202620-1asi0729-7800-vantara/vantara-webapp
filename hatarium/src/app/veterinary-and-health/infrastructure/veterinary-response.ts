@@ -49,3 +49,23 @@ export interface TreatmentResource {
   nextDate?: string | null;
   nextDueAt?: string | null;
 }
+
+/**
+ * Raw HTTP resource returned by the backend for pending IoT care.
+ */
+export interface IotCareResource {
+  anomalyId: number;
+  animalId: string;
+  rancherId: number;
+  detectedAt: string;
+  status: string;
+  appointmentId: string | null;
+}
+
+/**
+ * Available veterinarian returned by the backend.
+ */
+export interface VeterinarianResource {
+  id: number;
+  fullName: string;
+}

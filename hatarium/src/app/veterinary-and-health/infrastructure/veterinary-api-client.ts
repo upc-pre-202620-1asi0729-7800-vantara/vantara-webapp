@@ -10,7 +10,9 @@ import { VeterinaryApiMapper } from './veterinary-api-mapper';
 import {
   AppointmentResource,
   MedicalRecordResource,
-  TreatmentResource
+  TreatmentResource,
+  IotCareResource,
+  VeterinarianResource
 } from './veterinary-response';
 
 export type AnimalAppointment = Appointment & { veterinarianName: string | null };
@@ -119,5 +121,36 @@ export class VeterinaryApiClient {
     return this.http
       .post<TreatmentResource>(`${this.backendUrl}/treatments`, treatment)
       .pipe(map(VeterinaryApiMapper.toTreatmentEntity));
+  }
+
+  /**
+   * Retrieves pending IoT care assignments for the authenticated rancher.
+   */
+  getPendingIotCares(): Observable<IotCareResource[]> {
+    return this.http.get<IotCareResource[]>(
+      `${this.backendUrl}/iot-cares/pending`
+    );
+  }
+
+  /**
+   * Retrieves available veterinarians.
+   */
+  getVeterinarians(): Observable<VeterinarianResource[]> {
+    return this.http.get<VeterinarianResource[]>(
+      `${this.backendUrl}/veterinarians`
+    );
+  }
+
+  /**
+   * Assigns a veterinarian to a pending IoT care.
+   */
+  assignVeterinarian(
+    anomalyId: number,
+    veterinarianId: number
+  ): Observable<IotCareResource> {
+    return this.http.post<IotCareResource>(
+      `${this.backendUrl}/iot-cares/${anomalyId}/assign`,
+      { veterinarianId }
+    );
   }
 }
